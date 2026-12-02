@@ -22,7 +22,7 @@ test('sends every message including help to Gemini with Bengali instruction', as
   const generate = createGemini({apiKey:'test-secret',fetch:async (url, init) => {request={url,init}; return {ok:true,json:async () => ({candidates:[{content:{parts:[{text:'বাংলা উত্তর'}]}}]})};}});
   const {sent,handle} = setup(generate); await handle({...dm,body:'help'});
   assert.equal(sent[0].text,'বাংলা উত্তর');
-  assert.match(request.url,/generativelanguage\.googleapis\.com/);
+  assert.equal(request.url, 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent');
   assert.ok(!request.url.includes('test-secret'));
   assert.equal(request.init.headers['x-goog-api-key'],'test-secret');
   const body=JSON.parse(request.init.body);
@@ -47,4 +47,13 @@ test('replies to messages in one thread in order', async () => {
   const a=handle({...dm,body:'one'}); const b=handle({...dm,messageID:'2',body:'two'});
   release('এক'); await Promise.all([a,b]);
   assert.deepEqual(sent.map(item => item.text), ['এক','দুই']);
+});
+
+test('allows an explicitly configured model', async () => {
+  let url;
+  const generate = createGemini({apiKey:'key', model:'custom-model', fetch:async (endpoint) => {
+    url = endpoint; return {ok:true,json:async () => ({candidates:[{content:{parts:[{text:'উত্তর'}]}}]})};
+  }});
+  await generate('প্রশ্ন');
+  assert.match(url, /models\/custom-model:generateContent$/);
 });

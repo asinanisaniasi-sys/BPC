@@ -19,7 +19,7 @@ export GEMINI_API_KEY='আপনার-নিজের-Gemini-API-key'
 npm start
 ```
 
-Windows PowerShell-এ `export`-এর বদলে `$env:GEMINI_API_KEY = 'আপনার-নিজের-Gemini-API-key'` ব্যবহার করুন। অন্য অ্যাকাউন্ট থেকে বট অ্যাকাউন্টে ইনবক্স মেসেজ পাঠান। ডিফল্ট মডেল `gemini-2.5-flash`; প্রয়োজনে `GEMINI_MODEL` environment variable দিয়ে অ্যাকাউন্টে উপলব্ধ অন্য Gemini model ID দিন।
+Windows PowerShell-এ `export`-এর বদলে `$env:GEMINI_API_KEY = 'আপনার-নিজের-Gemini-API-key'` ব্যবহার করুন। অন্য অ্যাকাউন্ট থেকে বট অ্যাকাউন্টে ইনবক্স মেসেজ পাঠান। ডিফল্ট মডেল `gemini-3.5-flash-lite`; মডেলটি আপনার Gemini API key ও অঞ্চলে উপলব্ধ থাকতে হবে; পাওয়া না গেলে API error আসবে। প্রয়োজনে `GEMINI_MODEL` environment variable দিয়ে অ্যাকাউন্টে উপলব্ধ অন্য Gemini model ID দিন।
 
 ## আচরণ ও নিরাপত্তা
 

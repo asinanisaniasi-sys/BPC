@@ -1,6 +1,6 @@
 'use strict';
 const INSTRUCTION = 'তুমি Messenger ইনবক্সের একজন সহায়ক সহকারী। প্রশ্নের ভাষা যাই হোক, সবসময় প্রাঞ্জল বাংলায় উত্তর দাও। যথাসম্ভব সরাসরি ও নির্ভুল উত্তর দাও। কিছু না জানলে বা নিশ্চিত না হলে তা স্পষ্টভাবে বলো।';
-function createGemini({ apiKey, model = 'gemini-2.5-flash', fetch: fetchImpl = fetch }) {
+function createGemini({ apiKey, model = 'gemini-3.5-flash-lite', fetch: fetchImpl = fetch }) {
   if (!apiKey || !apiKey.trim()) throw new Error('GEMINI_API_KEY সেট করুন।');
   if (!/^[a-zA-Z0-9._-]+$/.test(model)) throw new Error('GEMINI_MODEL সঠিক নয়।');
   return async message => {
