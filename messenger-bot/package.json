@@ -1,0 +1,10 @@
+{
+  "name": "shahadat-inbox-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Messenger inbox bot inspired by SHAHADAT CHAT BOT",
+  "license": "MIT",
+  "engines": {"node": ">=20"},
+  "scripts": {"start": "node inbox.js", "test": "node --test test/*.test.js"},
+  "dependencies": {"sahu-fca": "13.0.0"}
+}

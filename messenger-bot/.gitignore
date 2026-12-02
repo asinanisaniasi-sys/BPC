@@ -1,0 +1,9 @@
+node_modules/
+appstate*.json*
+*.appstate.json
+.env
+.env.*
+*.sqlite*
+*.log
+.bot.pid
+Script/commands/cache/
