@@ -1,0 +1,44 @@
+name: Messenger bot check
+on:
+  workflow_dispatch:
+  push:
+    branches: [arena/73ea9c91-bpc]
+    paths:
+      - '.github/workflows/messenger-check.yml'
+      - 'messenger-bot/**'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: messenger-bot
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: messenger-bot/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - name: Check Gemini and Messenger login
+        env:
+          APPSTATE: ${{ secrets.MESSENGER_APPSTATE }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "$APPSTATE" ] || [ -z "$GEMINI_API_KEY" ]; then
+            echo 'Set GitHub Actions secrets MESSENGER_APPSTATE and GEMINI_API_KEY before running this check.'
+            exit 1
+          fi
+          # The FCA library may print sensitive details; never publish its output.
+          node test/live-check.js > /dev/null 2>&1 || true
+          if [ -f live-check-result.txt ]; then
+            cat live-check-result.txt
+            grep -qx 'PASS' live-check-status.txt
+          else
+            echo 'Live check did not complete.'
+            exit 1
+          fi

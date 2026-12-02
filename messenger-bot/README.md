@@ -32,3 +32,7 @@ Windows PowerShell-এ `export`-এর বদলে `$env:GEMINI_API_KEY = 'আ�
 ## মূল গ্রুপ বটের ফাইল
 
 `Script/`, `includes/`, `Main.js` ও `Sahu.js`-এ উদ্ধার করা মূল গ্রুপ বটের কিছু ফাইল রেফারেন্স হিসেবে রয়েছে। কিছু মূল ফাইল উদ্ধার করা যায়নি; এটি সম্পূর্ণ মূল repo নয়। ইনবক্স entry point পুরোনো কমান্ড বা অবফাসকেটেড launcher চালায় না; ওই ফিচারগুলো ইনবক্সে কাজ করবে বলে ধরে নেওয়া যাবে না। সেগুলো চালানোর আগে স্বাধীনভাবে যাচাই করুন।
+
+## GitHub Actions পরীক্ষা
+
+GitHub repository-র **Settings → Secrets and variables → Actions**-এ `MESSENGER_APPSTATE` নামে সম্পূর্ণ appstate JSON এবং `GEMINI_API_KEY` নামে key যোগ করুন। এগুলো repository ফাইল বা workflow log-এ লিখবেন না। এরপর **Actions → Messenger bot check → Run workflow** থেকে ব্রাঞ্চ নির্বাচন করে চালান। Workflow অফলাইন টেস্টের পর Gemini API ও Messenger login যাচাই করে; এটি ইনবক্সে বাস্তব মেসেজ পাঠিয়ে পরীক্ষা করে না এবং বট স্থায়ীভাবে চালু রাখে না। Workflow নতুন হলে default branch-এ না থাকা পর্যন্ত GitHub UI-তে ম্যানুয়াল dispatch নাও দেখা যেতে পারে; এই ব্রাঞ্চে workflow বা bot-এ push হলেও এটি চালু হয়। GitHub Actions access ও billing/permissions প্রয়োজন।
