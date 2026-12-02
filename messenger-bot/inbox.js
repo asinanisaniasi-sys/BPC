@@ -2,6 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHandler } = require('./includes/inbox');
+const { createGemini } = require('./includes/gemini');
 
 function loadAppState() {
   const file = process.env.APPSTATE_PATH || path.join(__dirname, 'appstate.json');
@@ -18,6 +19,7 @@ function loadAppState() {
 }
 
 function start() {
+  const generate = createGemini({ apiKey: process.env.GEMINI_API_KEY, model: process.env.GEMINI_MODEL || undefined });
   const appState = loadAppState();
   const login = require('sahu-fca');
   login({ appState }, (err, api) => {
@@ -25,12 +27,7 @@ function start() {
     api.setOptions({ listenEvents: true, selfListen: false, autoReconnect: true });
     const listen = api.listenMqtt || api.listen;
     if (typeof listen !== 'function') { console.error('FCA listener unavailable.'); process.exitCode = 1; return; }
-    const handle = createHandler(api, {
-      replyUrl: process.env.REPLY_API_URL,
-      apiKey: process.env.REPLY_API_KEY,
-      botName: process.env.BOT_NAME || '𝐒𝐇𝐀𝐇𝐀𝐃𝐀𝐓 𝐂𝐇𝐀𝐓 𝐁𝐎𝐓',
-      fallback: process.env.AUTO_REPLY || 'আপনার মেসেজ পেয়েছি। ধন্যবাদ!'
-    });
+    const handle = createHandler(api, { generate });
     listen.call(api, (error, event) => {
       if (error) { console.error('Messenger listener error. Check connection and session.'); return; }
       handle(event).catch(() => console.error('Inbox reply failed.'));

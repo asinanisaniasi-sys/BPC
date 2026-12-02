@@ -5,23 +5,11 @@ function createHandler(api, options = {}) {
   const queues = new Map();
   const now = options.now || Date.now;
   async function reply(event) {
-    let text = options.fallback || 'আপনার মেসেজ পেয়েছি। ধন্যবাদ!';
-    const body = event.body.trim();
-    if (/^\/?(help|menu)$/i.test(body)) {
-      text = `╭─── ${options.botName || 'CHAT BOT'} ───╮\n│ ইনবক্সে মেসেজ পাঠান।\n│ help — এই মেনু\n╰────────────────╯`;
-    } else if (options.replyUrl) {
-      const url = new URL(options.replyUrl);
-      if (url.protocol !== 'https:') throw new Error('Reply API must use HTTPS');
-      const headers = { 'Content-Type': 'application/json' };
-      if (options.apiKey) headers.Authorization = `Bearer ${options.apiKey}`;
-      const response = await (options.fetch || fetch)(url, {
-        method: 'POST', headers, redirect: 'error', signal: AbortSignal.timeout(15000),
-        body: JSON.stringify({ message: body, senderId: String(event.senderID), threadId: String(event.threadID) })
-      });
-      if (!response.ok) throw new Error('Reply API error');
-      const data = await response.json();
-      if (typeof data.reply !== 'string' || !data.reply.trim()) throw new Error('Reply API returned no reply');
-      text = data.reply.trim().slice(0, 2000);
+    let text;
+    try {
+      text = await options.generate(event.body.trim());
+    } catch (_) {
+      text = 'দুঃখিত, এই মুহূর্তে উত্তর দিতে পারছি না। একটু পরে আবার চেষ্টা করুন।';
     }
     await new Promise((resolve, reject) => api.sendMessage(text, event.threadID, err => err ? reject(err) : resolve(), event.messageID));
   }
